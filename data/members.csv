@@ -1,3 +1,4 @@
 member_id,name,email,borrowed_books,history
 1,Alice,alice@example.com,101;201,[]
-2,Bob,bob@example.com,,"[{""book_id"": 102, ""title"": ""Neuromancer"", ""borrowed_at"": ""2026-11-25T22:37:23.690344"", ""returned_at"": ""2026-11-25T22:37:23.690344""}]"
+2,Bob,bob@example.com,,"[{""book_id"": 102, ""title"": ""Neuromancer"", ""borrowed_at"": ""2026-11-25T22:37:23.690344"", ""returned_at"": ""2026-11-25T22:37:23.690344""}, {""book_id"": 103, ""title"": ""Project Hail Mary"", ""borrowed_at"": ""2026-11-29T18:18:25.764178"", ""returned_at"": ""2026-11-29T18:19:07.041833""}]"
+3,Ayaan,ayaan@helpme.com,102,[]

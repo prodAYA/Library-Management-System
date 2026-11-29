@@ -41,6 +41,42 @@ class Library:
         self.shelves.append(shelf)
         return
 
+    def find_shelf(self, shelf_id: int) -> Shelf:
+        """Return the Shelf matching shelf_id or raise ValueError"""
+        for shelf in self.shelves:
+            if shelf.shelf_id == shelf_id:
+                return shelf
+        raise ValueError(f"Shelf with ID {shelf_id} not found.")
+
+    def add_book_to_shelf(self, shelf_id: int, book: Book) -> None:
+        """Validate global book_id uniqueness and add book to target shelf."""
+        for existing_shelf in self.shelves:
+            for existing_book in existing_shelf.books:
+                if existing_book.book_id == book.book_id:
+                    raise ValueError(
+                        f"Book ID {book.book_id} already exists in library."
+                    )
+        target_shelf = self.find_shelf(shelf_id)
+        target_shelf.add_book(book)
+
+    def remove_book_from_shelf(self, book_id: int) -> None:
+        """Remove an available book from the specified shelf."""
+        target_shelf, book = self.find_book(book_id, True)
+        if not book.is_available:
+            raise ValueError(
+                f"Cannot remove '{book.title}' while it is checked out."
+            )
+        target_shelf.remove_book(book_id)
+
+    def remove_shelf(self, shelf_id: int) -> None:
+        """Remove a shelf if none of its books are currently checked out."""
+        target_shelf = self.find_shelf(shelf_id)
+        if any(not book.is_available for book in target_shelf.books):
+            raise ValueError(
+                f"Cannot remove Shelf {shelf_id}: it has checked-out books."
+            )
+        self.shelves.remove(target_shelf)
+
     def register_member(self, member: Member) -> None:
         """Register a new Member if their member_id doesnt already exist"""
         for existing_members in self.members:
@@ -58,12 +94,18 @@ class Library:
                 return member
         raise ValueError(f"Member with ID {member_id} not found.")
 
-    def find_book(self, book_id: int) -> Book:
-        """Return the Book matching book_id across shelves else raise ValueError."""
-        for shelf in self.shelves:
-            for book in shelf.books:
-                if book.book_id == book_id:
-                    return book
+    def find_book(self, book_id: int = None, req_shelf: bool = False) -> Book | tuple[Shelf, Book] | list[Book]:
+        """Return the Book (and optionally the shelf it is found on) matching book_id, or all books across shelves else raise ValueError."""
+        if book_id is not None:
+            for shelf in self.shelves:
+                for book in shelf.books:
+                    if book.book_id == book_id:
+                        if req_shelf:
+                            return shelf, book
+                        else:
+                            return book
+        else:
+            return [book for shelf in self.shelves for book in shelf.books]
         raise ValueError(f"Book with ID {book_id} not found in library.")
 
     def checkout_book(self, member_id: int, book_id: int) -> None:
@@ -102,7 +144,7 @@ class Library:
             writer.writerows(rows)
 
     def save_all(self) -> None:
-        """Persist all books, shelves, and members to CSV files."""
+        """Persist and save all books, shelves, and members to relevant CSV files"""
         all_books = [
             book.to_dict() for shelf in self.shelves for book in shelf.books
         ]
@@ -114,12 +156,19 @@ class Library:
         self.write_csv("data/members.csv", self.MEMBER_FIELDS, all_members)
 
     def load_all(self) -> None:
-        """Load books, shelves, and members from CSV and re-link objects."""
+        """
+        Load books, shelves, and members from CSV and re-link objects in the order:
+        - read from books.csv and create book objects
+        - store all book objects in a dictionary (books_by_id) with book.id as keys pointing to each book
+        - read from shelves.csv and create all shelf objects
+        - use book_ids (a string representation of all books previously kept in that shelf) to find relevant books in books_by_id and add them to the shelf
+        - read from members.csv and create all memeber objects
+        - use borrowed_books (a string representation of all books currently in that members possession) to find borrowed books in books_by_id and add them to members.borrowed_books
+        """
         try:
             self.shelves.clear()
             self.members.clear()
 
-            # Pass 1: Load all Book instances and index them by book_id
             books_by_id: dict[int, Book] = {}
             with open(
                 "data/books.csv", mode="r", newline="", encoding="utf-8"
@@ -128,7 +177,6 @@ class Library:
                     book = Book.from_dict(row)
                     books_by_id[book.book_id] = book
 
-            # Pass 2: Load Shelves and re-attach Book references
             with open(
                 "data/shelves.csv", mode="r", newline="", encoding="utf-8"
             ) as file:
@@ -142,7 +190,6 @@ class Library:
                                 shelf.add_book(book)
                     self.shelves.append(shelf)
 
-            # Pass 3: Load Members and re-attach active borrowed Book references
             with open(
                 "data/members.csv", mode="r", newline="", encoding="utf-8"
             ) as file:
@@ -155,7 +202,7 @@ class Library:
                             if book:
                                 member.borrowed_books.append(book)
                     self.members.append(member)
+
         except FileNotFoundError:
-            # Start with an empty library if CSV files do not exist yet
             self.shelves.clear()
             self.members.clear()
