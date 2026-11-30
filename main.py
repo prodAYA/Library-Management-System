@@ -5,6 +5,9 @@ from services.library import Library
 import os
 import time
 
+# GUI Rendering helpers
+
+
 def clear_screen() -> None:
     """
     Clear the terminal screen on Windows, Linux, and macOS
@@ -12,8 +15,12 @@ def clear_screen() -> None:
     """
     os.system("cls" if os.name == "nt" else "clear")
 
+
 def row_print(txt: str):
-    print(f"\n=============================\n{txt}\n=============================\n")
+    print(
+        f"\n=============================\n{txt}\n=============================\n"
+    )
+
 
 def pause(seconds: float = 0) -> None:
     if seconds > 0:
@@ -21,8 +28,20 @@ def pause(seconds: float = 0) -> None:
     else:
         input("\nPress Enter to continue...")
 
+
 def printe(e):
     print(f"\nError: {e}")
+
+
+def dict_print(dict_list: list[dict]):
+    for dict in dict_list:
+        print("\n")
+        for key in dict.keys():
+            print(f"\n{key}: {dict.get(key)}")
+
+
+# main menu
+
 
 def main():
 
@@ -40,10 +59,10 @@ def main():
         print("\n2- View or Add/Remove Books")
         print("\n3- View or Add/Remove Shelves")
         print("\n4- Checkout or Return Books")
-        print("\n5- Save and Exit")
-                
+        print("\n5- View Lease Histories")
+        print("\n6- Save and Exit")
 
-        choice = input("\n\nSelect an Option (1-): ").strip()
+        choice = input("\n\nSelect an Option (1-6): ").strip()
         choice = int(choice)
 
         match choice:
@@ -94,12 +113,16 @@ def main():
                     book_title = str(input("\n- Enter Book Title: "))
                     book_auth = str(input("\n- Enter Author Name: "))
                     book_genre = str(input("\n- Enter Book Genre: "))
-                    shelf_id = int(input("\n- Enter Shelf ID to add book on: "))
+                    shelf_id = int(
+                        input("\n- Enter Shelf ID to add book on: ")
+                    )
                     clear_screen()
                     print("\nCreating and Adding New Book...")
                     pause(2)
                     try:
-                        new_book = Book(book_id, book_title, book_auth, book_genre)
+                        new_book = Book(
+                            book_id, book_title, book_auth, book_genre
+                        )
                         lib.add_book_to_shelf(shelf_id, new_book)
                     except ValueError as e:
                         printe(e)
@@ -116,14 +139,18 @@ def main():
                         print("\nSearching for Book by ID...")
                         pause(2)
                         try:
-                           target = lib.find_book(book_id)
+                            target = lib.find_book(book_id)
                         except ValueError as e:
                             printe(e)
                         else:
                             print("\nBook Found!\n")
                             print(target)
                     elif sub_option == 2:
-                        query = str(input("\n- Enter Book Title, Author Name, or Genre (Only Enter one): "))
+                        query = str(
+                            input(
+                                "\n- Enter Book Title, Author Name, or Genre (Only Enter one): "
+                            )
+                        )
                         clear_screen()
                         print("\nSearching for Book(s)...")
                         pause(2)
@@ -263,6 +290,39 @@ def main():
 
             case 5:
                 clear_screen()
+                row_print("LEASE HISTORIES")
+                mem_id = int(input("\n- Enter Member ID: "))
+                clear_screen()
+                print("\nChecking Member History...")
+                pause(2)
+                try:
+                    target = lib.find_member(mem_id)
+                    books_returned = target.history
+                    books_borrowing = target.borrowed_books
+
+                except ValueError as e:
+                    print(e)
+
+                else:
+                    print("\n- Active Leases:")
+                    if books_borrowing:
+                        for book in books_borrowing:
+                            print(f"\n{book}")
+                    else:
+                        print(
+                            "\nThis Member is not currently borrowing any books"
+                        )
+
+                    print("\n- Books Returned:")
+                    if books_returned:
+                        dict_print(books_returned)
+                    else:
+                        print("\nThis Member has never returned any books")
+
+                pause()
+
+            case 6:
+                clear_screen()
                 row_print("SAVING & EXITING")
                 print("\nSaving Library Records to CSV...")
                 pause(2)
@@ -273,9 +333,8 @@ def main():
 
             case _:
                 print("Invalid option. Please choose 1-5.")
-                pause(1.2) 
+                pause(1.2)
 
-            
 
 if __name__ == "__main__":
     main()
