@@ -82,7 +82,7 @@ class Library:
         for existing_members in self.members:
             if member.member_id == existing_members.member_id:
                 raise ValueError(
-                    f"Shelf ID: {member.member_id} already exists in Library"
+                    f"A member with Member ID: {member.member_id} already exists in Library"
                 )
         self.members.append(member)
         return
