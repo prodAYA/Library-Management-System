@@ -26,7 +26,7 @@ def pause(seconds: float = 0) -> None:
     if seconds > 0:
         time.sleep(seconds)
     else:
-        input("\nPress Enter to continue...")
+        input("\nPress Enter to continue...").strip()
 
 
 def printe(e):
@@ -38,6 +38,38 @@ def dict_print(dict_list: list[dict]):
         print("\n")
         for key in dict.keys():
             print(f"\n{key}: {dict.get(key)}")
+
+
+def int_check(value: str) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError) as e:
+        raise ValueError("Invalid input. Please enter a valid number.") from e
+
+
+def string_check(value: str) -> str:
+    value = value.strip()
+    if not value:
+        raise ValueError("Input cannot be empty.")
+    return value
+
+
+def get_int_in(prompt: str) -> int:
+    while True:
+        value = input(prompt).strip()
+        try:
+            return int_check(value)
+        except ValueError as e:
+            printe(e)
+
+
+def get_string_in(prompt: str) -> str:
+    while True:
+        value = input(prompt).strip()
+        try:
+            return string_check(value)
+        except ValueError as e:
+            printe(e)
 
 
 # main menu
@@ -62,8 +94,7 @@ def main():
         print("\n5- View Lease Histories")
         print("\n6- Save and Exit")
 
-        choice = input("\n\nSelect an Option (1-6): ").strip()
-        choice = int(choice)
+        choice = get_int_in("\n\nSelect an Option (1-6): ")
 
         match choice:
             case 1:
@@ -71,11 +102,11 @@ def main():
                 row_print("MEMBER CONTROL")
                 print("\n1- Register a new Member")
                 print("\n2- Search Members")
-                option = int(input("\n\nSelect an Option (1-2): "))
+                option = get_int_in("\n\nSelect an Option (1-2): ")
                 if option == 1:
-                    mem_id = int(input("\n- Enter Member ID: "))
-                    mem_name = str(input("\n- Enter Member Name: "))
-                    mem_email = str(input("\n- Enter Member Email: "))
+                    mem_id = get_int_in("\n- Enter Member ID: ")
+                    mem_name = get_string_in("\n- Enter Member Name: ")
+                    mem_email = get_string_in("\n- Enter Member Email: ")
                     clear_screen()
                     print("\nCreating New Member...")
                     pause(2)
@@ -87,7 +118,7 @@ def main():
                     else:
                         print("\n\nMember Created Succesfully!")
                 elif option == 2:
-                    mem_id = int(input("\n- Enter Member ID: "))
+                    mem_id = get_int_in("\n- Enter Member ID: ")
                     print("\nSearching For Member...")
                     pause(2)
                     try:
@@ -107,14 +138,14 @@ def main():
                 print("\n1- Add New Book")
                 print("\n2- Remove Existing Book")
                 print("\n3- View Book(s)")
-                option = int(input("\n\nSelect an Option (1-2): "))
+                option = get_int_in("\n\nSelect an Option (1-3): ")
                 if option == 1:
-                    book_id = int(input("\n- Enter Book ID: "))
-                    book_title = str(input("\n- Enter Book Title: "))
-                    book_auth = str(input("\n- Enter Author Name: "))
-                    book_genre = str(input("\n- Enter Book Genre: "))
-                    shelf_id = int(
-                        input("\n- Enter Shelf ID to add book on: ")
+                    book_id = get_int_in("\n- Enter Book ID: ")
+                    book_title = get_string_in("\n- Enter Book Title: ")
+                    book_auth = get_string_in("\n- Enter Author Name: ")
+                    book_genre = get_string_in("\n- Enter Book Genre: ")
+                    shelf_id = get_int_in(
+                        "\n- Enter Shelf ID to add book on: "
                     )
                     clear_screen()
                     print("\nCreating and Adding New Book...")
@@ -132,9 +163,9 @@ def main():
                     print("\n1- Search By ID")
                     print("\n2- Search by Title, Author, or Genre")
                     print("\n3- Show All Books")
-                    sub_option = int(input("\n\nSelect an Option (1-3): "))
+                    sub_option = get_int_in("\n\nSelect an Option (1-3): ")
                     if sub_option == 1:
-                        book_id = int(input("\n- Enter Book ID: "))
+                        book_id = get_int_in("\n- Enter Book ID: ")
                         clear_screen()
                         print("\nSearching for Book by ID...")
                         pause(2)
@@ -146,10 +177,8 @@ def main():
                             print("\nBook Found!\n")
                             print(target)
                     elif sub_option == 2:
-                        query = str(
-                            input(
-                                "\n- Enter Book Title, Author Name, or Genre (Only Enter one): "
-                            )
+                        query = get_string_in(
+                            "\n- Enter Book Title, Author Name, or Genre (Only Enter one): "
                         )
                         clear_screen()
                         print("\nSearching for Book(s)...")
@@ -175,7 +204,7 @@ def main():
                         print("Invalid option. Please choose 1-3.")
                         pause(1.2)
                 elif option == 2:
-                    book_id = int(input("\n- Enter Book ID: "))
+                    book_id = get_int_in("\n- Enter Book ID: ")
                     clear_screen()
                     print("\nRemoving Book...")
                     pause(2)
@@ -195,11 +224,11 @@ def main():
                 print("\n1- Add New Shelf")
                 print("\n2- Remove Existing Shelf")
                 print("\n3- View Shelf(s)")
-                option = int(input("\n\nSelect an Option (1-3): "))
+                option = get_int_in("\n\nSelect an Option (1-3): ")
                 if option == 1:
-                    shelf_id = int(input("\n- Enter Shelf ID: "))
-                    shelf_genre = str(input("\n- Enter Shelf Genre: "))
-                    shelf_cap = int(input("\n- Enter Shelf Capacity: "))
+                    shelf_id = get_int_in("\n- Enter Shelf ID: ")
+                    shelf_genre = get_string_in("\n- Enter Shelf Genre: ")
+                    shelf_cap = get_int_in("\n- Enter Shelf Capacity: ")
                     clear_screen()
                     print("\nCreating and Adding New Shelf...")
                     pause(2)
@@ -211,7 +240,7 @@ def main():
                     else:
                         print("\n\nShelf Created and Added Succesfully!")
                 elif option == 2:
-                    shelf_id = int(input("\n- Enter Shelf ID: "))
+                    shelf_id = get_int_in("\n- Enter Shelf ID: ")
                     clear_screen()
                     print("\nRemoving Shelf...")
                     pause(2)
@@ -224,9 +253,9 @@ def main():
                 elif option == 3:
                     print("\n1- Search Shelf By ID")
                     print("\n2- Show All Shelves")
-                    sub_option = int(input("\n\nSelect an Option (1-2): "))
+                    sub_option = get_int_in("\n\nSelect an Option (1-2): ")
                     if sub_option == 1:
-                        shelf_id = int(input("\n- Enter Shelf ID: "))
+                        shelf_id = get_int_in("\n- Enter Shelf ID: ")
                         clear_screen()
                         print("\nSearching for Shelf by ID...")
                         pause(2)
@@ -259,10 +288,10 @@ def main():
                 row_print("CHECKOUT & RETURN")
                 print("\n1- Checkout a Book")
                 print("\n2- Return a Book")
-                option = int(input("\n\nSelect an Option (1-2): "))
+                option = get_int_in("\n\nSelect an Option (1-2): ")
                 if option == 1:
-                    mem_id = int(input("\n- Enter Member ID: "))
-                    book_id = int(input("\n- Enter Book ID: "))
+                    mem_id = get_int_in("\n- Enter Member ID: ")
+                    book_id = get_int_in("\n- Enter Book ID: ")
                     clear_screen()
                     print("\nProcessing Book Checkout...")
                     pause(2)
@@ -273,8 +302,8 @@ def main():
                     else:
                         print("\n\nBook Checked Out Succesfully!")
                 elif option == 2:
-                    mem_id = int(input("\n- Enter Member ID: "))
-                    book_id = int(input("\n- Enter Book ID: "))
+                    mem_id = get_int_in("\n- Enter Member ID: ")
+                    book_id = get_int_in("\n- Enter Book ID: ")
                     clear_screen()
                     print("\nProcessing Book Return...")
                     pause(2)
@@ -291,7 +320,7 @@ def main():
             case 5:
                 clear_screen()
                 row_print("LEASE HISTORIES")
-                mem_id = int(input("\n- Enter Member ID: "))
+                mem_id = get_int_in("\n- Enter Member ID: ")
                 clear_screen()
                 print("\nChecking Member History...")
                 pause(2)

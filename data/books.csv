@@ -4,3 +4,4 @@ book_id,title,author,genre,date_borrowed,is_available
 103,Project Hail Mary,Andy Weir,Sci-Fi,,True
 201,The Hobbit,J.R.R. Tolkien,Fantasy,2026-11-25T22:37:23.690344,False
 202,Mistborn,Brandon Sanderson,Fantasy,,True
+110,Fate Stay/Night,Horimiya Bing-Bong,Fantasy,,True
